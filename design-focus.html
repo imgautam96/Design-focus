@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Process Focus</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #fafafa;
+            --bg-secondary: #ffffff;
+            --text-primary: #2a2a2a;
+            --text-secondary: #666666;
+            --text-tertiary: #888888;
+            --text-muted: #999999;
+            --border-color: #e0e0e0;
+            --border-light: #f0f0f0;
+            --button-bg: #2a2a2a;
+            --button-hover: #1a1a1a;
+            --input-border: #d0d0d0;
+            --input-focus: #888888;
+            --accent: #2a2a2a;
+            --hover-bg: #f9f9f9;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #242424;
+            --text-primary: #e8e8e8;
+            --text-secondary: #a0a0a0;
+            --text-tertiary: #888888;
+            --text-muted: #666666;
+            --border-color: #333333;
+            --border-light: #2a2a2a;
+            --button-bg: #e8e8e8;
+            --button-hover: #ffffff;
+            --input-border: #404040;
+            --input-focus: #666666;
+            --accent: #e8e8e8;
+            --hover-bg: #2a2a2a;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            font-size: 12px;
+            cursor: pointer;
+            color: var(--text-tertiary);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            color: var(--text-primary);
+            border-color: var(--input-focus);
+        }
+
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        /* Project Selection Screen */
+        .project-list {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 32px;
+            margin-top: 40px;
+        }
+
+        .project-list h1 {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+
+        .project-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-light);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .project-item:hover {
+            background: var(--hover-bg);
+            padding-left: 8px;
+            margin-left: -8px;
+            padding-right: 8px;
+            margin-right: -8px;
+        }
+
+        .project-item:last-child {
+            border-bottom: none;
+        }
+
+        .project-name {
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+
+        .project-stage {
+            font-size: 13px;
+            color: var(--text-tertiary);
+        }
+
+        .new-project-form {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .new-project-form input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 15px;
+            border: 1px solid var(--input-border);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .new-project-form input:focus {
+            outline: none;
+            border-color: var(--input-focus);
+        }
+
+        button {
+            background: var(--button-bg);
+            color: var(--bg-primary);
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s ease;
+        }
+
+        [data-theme="dark"] button {
+            color: var(--bg-primary);
+        }
+
+        button:hover {
+            background: var(--button-hover);
+        }
+
+        button:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* Focus Screen */
+        .focus-screen {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            margin-top: 40px;
+            min-height: 500px;
+        }
+
+        .back-to-projects {
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            margin-bottom: 32px;
+            display: inline-block;
+        }
+
+        .back-to-projects:hover {
+            color: var(--text-primary);
+        }
+
+        .project-title {
+            font-size: 14px;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .project-title-text {
+            cursor: pointer;
+        }
+
+        .project-title-text:hover {
+            color: var(--text-secondary);
+        }
+
+        .project-title-edit {
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .project-title-edit input {
+            padding: 4px 8px;
+            font-size: 14px;
+            border: 1px solid var(--input-border);
+            background: var(--bg-primary);
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: inherit;
+            flex: 1;
+        }
+
+        .project-title-edit input:focus {
+            outline: none;
+            border-color: var(--input-focus);
+        }
+
+        .project-title-edit button {
+            padding: 4px 12px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .edit-icon {
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .edit-icon:hover {
+            color: var(--text-secondary);
+        }
+
+        .stage-name {
+            font-size: 28px;
+            font-weight: 400;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .stage-description {
+            font-size: 15px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            font-style: italic;
+        }
+
+        .notes-area {
+            margin-bottom: 32px;
+        }
+
+        .notes-area label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .notes-area textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            border: 1px solid var(--input-border);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .notes-area textarea:focus {
+            outline: none;
+            border-color: var(--input-focus);
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .delete-project {
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 12px;
+            padding: 4px 8px;
+            margin-top: 8px;
+        }
+
+        .delete-project:hover {
+            color: #d44;
+            background: transparent;
+        }
+
+        /* Overview Mode */
+        .overview-toggle {
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-block;
+            margin-left: 16px;
+        }
+
+        .overview-toggle:hover {
+            color: var(--text-secondary);
+        }
+
+        .overview-screen {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            margin-top: 40px;
+        }
+
+        .overview-header {
+            margin-bottom: 32px;
+        }
+
+        .overview-title {
+            font-size: 14px;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .overview-project-name {
+            font-size: 24px;
+            font-weight: 400;
+            color: var(--text-primary);
+        }
+
+        .stages-list {
+            list-style: none;
+        }
+
+        .stage-item {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .stage-item:last-child {
+            border-bottom: none;
+        }
+
+        .stage-item-header {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 4px;
+        }
+
+        .stage-status {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            min-width: 80px;
+        }
+
+        .stage-status.completed {
+            color: var(--text-secondary);
+        }
+
+        .stage-status.current {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .stage-item-name {
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+
+        .stage-item.clickable .stage-item-name {
+            cursor: pointer;
+        }
+
+        .stage-item.clickable .stage-item-name:hover {
+            color: var(--accent);
+        }
+
+        .stage-item.upcoming .stage-item-name {
+            color: var(--text-muted);
+            opacity: 0.5;
+        }
+
+        .stage-item.current {
+            background: var(--hover-bg);
+            padding: 20px 16px;
+            margin: 0 -16px;
+            border-left: 4px solid var(--accent);
+            padding-left: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .stage-item.current .stage-item-header {
+            margin-bottom: 8px;
+        }
+
+        .current-milestone {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-left: 92px;
+            margin-top: 4px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        [data-theme="dark"] .stage-item.current {
+            border-left-color: var(--accent);
+        }
+
+        .stage-preview {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-left: 92px;
+            font-style: italic;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .overview-footer {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 12px;
+            }
+
+            .focus-screen, .overview-screen {
+                padding: 24px;
+            }
+
+            .project-list {
+                padding: 20px;
+            }
+
+            .stage-item-header {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .stage-preview {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()">
+        <span id="themeIcon">◐</span>
+    </button>
+
+    <div class="container">
+        <!-- Project List Screen -->
+        <div id="projectListScreen" class="project-list">
+            <h1>Projects</h1>
+            <div id="projectsList"></div>
+            <div class="new-project-form">
+                <input 
+                    type="text" 
+                    id="newProjectName" 
+                    placeholder="New project name"
+                    maxlength="100"
+                >
+                <button onclick="createProject()">Create Project</button>
+            </div>
+        </div>
+
+        <!-- Focus Screen -->
+        <div id="focusScreen" class="focus-screen hidden">
+            <div>
+                <span class="back-to-projects" onclick="showProjectList()">← Back to projects</span>
+                <span class="overview-toggle" onclick="showOverview()">Overview</span>
+            </div>
+            <div class="project-title">
+                <span class="project-title-text" id="currentProjectTitle" onclick="editProjectName()"></span>
+                <span class="edit-icon" onclick="editProjectName()">✎</span>
+                <div class="project-title-edit" id="projectTitleEdit">
+                    <input type="text" id="projectNameInput" maxlength="100">
+                    <button onclick="saveProjectName()">Save</button>
+                    <button onclick="cancelEditProjectName()">Cancel</button>
+                </div>
+            </div>
+            <h2 class="stage-name" id="currentStageName"></h2>
+            <p class="stage-description" id="currentStageDescription"></p>
+            
+            <div class="notes-area">
+                <label for="stageNotes">Notes</label>
+                <textarea 
+                    id="stageNotes" 
+                    placeholder="Write your thoughts for this stage..."
+                ></textarea>
+            </div>
+
+            <div class="navigation">
+                <button 
+                    class="nav-button" 
+                    id="prevButton" 
+                    onclick="previousStage()"
+                >← Previous Stage</button>
+                <button 
+                    class="nav-button" 
+                    id="nextButton" 
+                    onclick="nextStage()"
+                >Next Stage →</button>
+            </div>
+
+            <button class="delete-project" onclick="deleteCurrentProject()">Delete this project</button>
+        </div>
+
+        <!-- Overview Screen -->
+        <div id="overviewScreen" class="overview-screen hidden">
+            <div class="overview-header">
+                <div class="overview-title">Overview</div>
+                <h2 class="overview-project-name" id="overviewProjectName"></h2>
+            </div>
+
+            <ul class="stages-list" id="stagesList"></ul>
+
+            <div class="overview-footer">
+                <button onclick="returnToFocus()">Return to Current Stage</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Design process stages (fixed)
+        const STAGES = [
+            {
+                name: "Brain Dump",
+                description: "Get everything out of your head without judgment or structure."
+            },
+            {
+                name: "Scope & Plan",
+                description: "Define boundaries and identify what actually needs to happen."
+            },
+            {
+                name: "Bad Build",
+                description: "Make something ugly and functional to test core ideas."
+            },
+            {
+                name: "Creative Director",
+                description: "Step back and critique what you've built with fresh eyes."
+            },
+            {
+                name: "Refine",
+                description: "Improve based on what you learned, but don't start over."
+            },
+            {
+                name: "Gut & Save Context",
+                description: "Remove what doesn't serve the design and document why."
+            },
+            {
+                name: "Figma & Craft",
+                description: "Now polish the visual design with proper tools and intention."
+            },
+            {
+                name: "Rebuild with Intent",
+                description: "Reconstruct with all your learning baked in from the start."
+            },
+            {
+                name: "Handoff",
+                description: "Package and communicate the design for others to build."
+            }
+        ];
+
+        // Data model
+        let projects = [];
+        let currentProjectId = null;
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('designFocusProjects');
+            if (saved) {
+                projects = JSON.parse(saved);
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('designFocusProjects', JSON.stringify(projects));
+        }
+
+        // Initialize
+        function init() {
+            loadData();
+            loadTheme();
+            renderProjectList();
+            
+            // Auto-save notes on input
+            document.getElementById('stageNotes').addEventListener('input', saveCurrentNotes);
+        }
+
+        // Load and apply theme
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('designFocusTheme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+
+        // Toggle theme
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('designFocusTheme', newTheme);
+        }
+
+        // Create new project
+        function createProject() {
+            const nameInput = document.getElementById('newProjectName');
+            const name = nameInput.value.trim();
+            
+            if (!name) return;
+
+            const project = {
+                id: Date.now().toString(),
+                name: name,
+                currentStageIndex: 0,
+                notes: STAGES.map(() => '')
+            };
+
+            projects.push(project);
+            saveData();
+            nameInput.value = '';
+            renderProjectList();
+        }
+
+        // Render project list
+        function renderProjectList() {
+            const listElement = document.getElementById('projectsList');
+            
+            if (projects.length === 0) {
+                listElement.innerHTML = '<p style="color: #999; font-size: 14px;">No projects yet. Create one below.</p>';
+                return;
+            }
+
+            listElement.innerHTML = projects.map(project => `
+                <div class="project-item" onclick="openProject('${project.id}')">
+                    <span class="project-name">${escapeHtml(project.name)}</span>
+                    <span class="project-stage">${STAGES[project.currentStageIndex].name}</span>
+                </div>
+            `).join('');
+        }
+
+        // Open project in focus mode
+        function openProject(projectId) {
+            currentProjectId = projectId;
+            const project = projects.find(p => p.id === projectId);
+            
+            if (!project) return;
+
+            // Update UI
+            document.getElementById('currentProjectTitle').textContent = project.name;
+            updateStageDisplay(project);
+            
+            // Show focus screen
+            document.getElementById('projectListScreen').classList.add('hidden');
+            document.getElementById('focusScreen').classList.remove('hidden');
+        }
+
+        // Update stage display
+        function updateStageDisplay(project) {
+            const stage = STAGES[project.currentStageIndex];
+            
+            document.getElementById('currentStageName').textContent = stage.name;
+            document.getElementById('currentStageDescription').textContent = stage.description;
+            document.getElementById('stageNotes').value = project.notes[project.currentStageIndex] || '';
+            
+            // Update navigation buttons
+            const prevButton = document.getElementById('prevButton');
+            const nextButton = document.getElementById('nextButton');
+            
+            prevButton.disabled = project.currentStageIndex === 0;
+            nextButton.disabled = project.currentStageIndex === STAGES.length - 1;
+        }
+
+        // Save current notes
+        function saveCurrentNotes() {
+            if (!currentProjectId) return;
+            
+            const project = projects.find(p => p.id === currentProjectId);
+            if (!project) return;
+            
+            const notes = document.getElementById('stageNotes').value;
+            project.notes[project.currentStageIndex] = notes;
+            saveData();
+        }
+
+        // Navigate to previous stage
+        function previousStage() {
+            const project = projects.find(p => p.id === currentProjectId);
+            if (!project || project.currentStageIndex === 0) return;
+            
+            saveCurrentNotes();
+            project.currentStageIndex--;
+            saveData();
+            updateStageDisplay(project);
+        }
+
+        // Navigate to next stage
+        function nextStage() {
+            const project = projects.find(p => p.id === currentProjectId);
+            if (!project || project.currentStageIndex === STAGES.length - 1) return;
+            
+            saveCurrentNotes();
+            project.currentStageIndex++;
+            saveData();
+            updateStageDisplay(project);
+        }
+
+        // Show project list
+        function showProjectList() {
+            saveCurrentNotes();
+            currentProjectId = null;
+            document.getElementById('focusScreen').classList.add('hidden');
+            document.getElementById('overviewScreen').classList.add('hidden');
+            document.getElementById('projectListScreen').classList.remove('hidden');
+            renderProjectList();
+        }
+
+        // Show overview
+        function showOverview() {
+            if (!currentProjectId) return;
+            
+            saveCurrentNotes();
+            const project = projects.find(p => p.id === currentProjectId);
+            if (!project) return;
+
+            // Update overview UI
+            document.getElementById('overviewProjectName').textContent = project.name;
+            renderStagesList(project);
+
+            // Switch screens
+            document.getElementById('focusScreen').classList.add('hidden');
+            document.getElementById('overviewScreen').classList.remove('hidden');
+        }
+
+        // Render stages list in overview
+        function renderStagesList(project) {
+            const listElement = document.getElementById('stagesList');
+            
+            listElement.innerHTML = STAGES.map((stage, index) => {
+                let status = '';
+                let statusClass = '';
+                let clickable = false;
+                let isCurrent = false;
+
+                if (index < project.currentStageIndex) {
+                    status = 'Completed';
+                    statusClass = 'completed';
+                    clickable = true;
+                } else if (index === project.currentStageIndex) {
+                    status = 'Current';
+                    statusClass = 'current';
+                    clickable = true;
+                    isCurrent = true;
+                } else {
+                    status = 'Upcoming';
+                    statusClass = 'upcoming';
+                }
+
+                const notePreview = project.notes[index] 
+                    ? `<div class="stage-preview">${escapeHtml(project.notes[index].slice(0, 60))}${project.notes[index].length > 60 ? '...' : ''}</div>`
+                    : '';
+
+                const currentMilestone = isCurrent 
+                    ? '<div class="current-milestone">← You are here</div>'
+                    : '';
+
+                const clickHandler = clickable ? `onclick="goToStageFromOverview(${index})"` : '';
+
+                return `
+                    <li class="stage-item ${clickable ? 'clickable' : ''} ${statusClass}">
+                        <div class="stage-item-header">
+                            <span class="stage-status ${statusClass}">${status}</span>
+                            <span class="stage-item-name" ${clickHandler}>${stage.name}</span>
+                        </div>
+                        ${currentMilestone}
+                        ${notePreview}
+                    </li>
+                `;
+            }).join('');
+        }
+
+        // Go to specific stage from overview
+        function goToStageFromOverview(stageIndex) {
+            const project = projects.find(p => p.id === currentProjectId);
+            if (!project) return;
+
+            // Only allow navigation to completed stages or current stage
+            if (stageIndex <= project.currentStageIndex) {
+                // Show focus screen for this stage
+                document.getElementById('overviewScreen').classList.add('hidden');
+                document.getElementById('focusScreen').classList.remove('hidden');
+                
+                // Create a temporary view by setting the stage index
+                const viewingCompletedStage = stageIndex < project.currentStageIndex;
+                const actualCurrentStage = project.currentStageIndex;
+                
+                // Set to viewing stage
+                project.currentStageIndex = stageIndex;
+                updateStageDisplay(project);
+                
+                // If viewing a completed stage, modify the next button to return to actual current
+                if (viewingCompletedStage) {
+                    const nextButton = document.getElementById('nextButton');
+                    nextButton.textContent = 'Return to Current Stage →';
+                    nextButton.disabled = false;
+                    nextButton.onclick = () => {
+                        project.currentStageIndex = actualCurrentStage;
+                        saveData();
+                        updateStageDisplay(project);
+                        // Restore normal next button
+                        nextButton.textContent = 'Next Stage →';
+                        nextButton.onclick = nextStage;
+                    };
+                } else {
+                    // Restore normal navigation
+                    const nextButton = document.getElementById('nextButton');
+                    nextButton.textContent = 'Next Stage →';
+                    nextButton.onclick = nextStage;
+                }
+            }
+        }
+
+        // Return to current stage from overview
+        function returnToFocus() {
+            const project = projects.find(p => p.id === currentProjectId);
+            if (!project) return;
+
+            document.getElementById('overviewScreen').classList.add('hidden');
+            document.getElementById('focusScreen').classList.remove('hidden');
+            
+            updateStageDisplay(project);
+        }
+
+        // Delete current project
+        function deleteCurrentProject() {
+            if (!currentProjectId) return;
+            if (!confirm('Delete this project? This cannot be undone.')) return;
+            
+            projects = projects.filter(p => p.id !== currentProjectId);
+            saveData();
+            showProjectList();
+        }
+
+        // Edit project name
+        function editProjectName() {
+            const project = projects.find(p => p.id === currentProjectId);
+            if (!project) return;
+
+            const titleText = document.querySelector('.project-title-text');
+            const titleEdit = document.getElementById('projectTitleEdit');
+            const nameInput = document.getElementById('projectNameInput');
+
+            nameInput.value = project.name;
+            titleText.style.display = 'none';
+            document.querySelector('.edit-icon').style.display = 'none';
+            titleEdit.style.display = 'flex';
+            nameInput.focus();
+            nameInput.select();
+        }
+
+        // Save project name
+        function saveProjectName() {
+            const project = projects.find(p => p.id === currentProjectId);
+            if (!project) return;
+
+            const nameInput = document.getElementById('projectNameInput');
+            const newName = nameInput.value.trim();
+
+            if (!newName) {
+                alert('Project name cannot be empty');
+                return;
+            }
+
+            project.name = newName;
+            saveData();
+            
+            document.getElementById('currentProjectTitle').textContent = newName;
+            document.getElementById('overviewProjectName').textContent = newName;
+            
+            cancelEditProjectName();
+        }
+
+        // Cancel editing project name
+        function cancelEditProjectName() {
+            const titleText = document.querySelector('.project-title-text');
+            const titleEdit = document.getElementById('projectTitleEdit');
+
+            titleText.style.display = 'inline';
+            document.querySelector('.edit-icon').style.display = 'inline';
+            titleEdit.style.display = 'none';
+        }
+
+        // Utility: escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Handle Enter key on new project input
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('newProjectName').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') createProject();
+            });
+
+            // Handle Enter/Escape on project name edit
+            document.getElementById('projectNameInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveProjectName();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelEditProjectName();
+                }
+            });
+        });
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
